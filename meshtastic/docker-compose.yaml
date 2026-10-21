@@ -1,0 +1,20 @@
+services:
+  ble-bridge:
+    image: ghcr.io/yeraze/meshtastic-ble-bridge:latest
+    container_name: meshtastic-ble-bridge
+    restart: unless-stopped
+    privileged: true
+    network_mode: host
+    volumes:
+      - /var/run/dbus:/var/run/dbus
+      - /var/lib/bluetooth:/var/lib/bluetooth
+    command: ["${BLE_MAC_ADDRESS}"]
+
+      # web-client:
+      #   image: fgc92/meshtastic_local_web_client:latest
+      #   container_name: meshtastic-web-client
+      #   restart: unless-stopped
+      #   ports:
+      #     - "3000:80"
+      #   depends_on:
+      #     - ble-bridge

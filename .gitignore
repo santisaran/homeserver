@@ -106,3 +106,7 @@ beszel/beszel_data/
 # Visual 
 
 .claude
+
+# Kuma 
+
+kuma/.data
