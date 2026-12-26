@@ -19,8 +19,6 @@ one_wire:
   - platform: gpio
     pin: GPIO14 #D5
 
-
-
 uart:
   tx_pin: GPIO15  # cable rojo    D8
   rx_pin: GPIO13  # cable blanco  D7
@@ -42,7 +40,7 @@ sensor:
   - platform: "jsn_sr04t"
     id: nivel_agua_tanque_850
     name: "water_distance"
-    update_interval: 2s
+    update_interval: 10s
     filters:
       # 1. Filtro Lambda para descartar lecturas fuera de rango (0.2m a 1.3m)
       # Si el valor es errático, retorna NAN y los siguientes filtros lo ignorarán
@@ -95,12 +93,9 @@ sensor:
 logger:
 # Enable Home Assistant API
 api:
-  encryption:
-    key: !secret api_encryption_key
-
-# Allow Over-The-Air updates
-ota:
-- platform: esphome
+#  encryption:
+#    key: !secret api_encryption_key
+ 
 
 # Allow provisioning Wi-Fi via serial
 improv_serial:
@@ -108,7 +103,8 @@ improv_serial:
 wifi:
   # Set up a wifi access point
   ap: {}
-  use_address: 192.168.1.107
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
 
 # In combination with the `ap` this allows the user
 # to provision wifi credentials to the device via WiFi AP.
@@ -120,10 +116,6 @@ dashboard_import:
 
 # To have a "next url" for improv serial
 web_server:
-  version: 3
-  auth:
-    password: !secret web_password
-    username: saran
-
+  
 mdns:
   id: esp_techo

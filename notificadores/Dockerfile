@@ -1,7 +1,4 @@
-FROM python:3.14-alpine AS builder
-
-# Dependencias de compilación solo para construir wheels/paquetes.
-RUN apk add --no-cache gcc musl-dev libffi-dev
+FROM mcr.microsoft.com/playwright/python:v1.40.0-jammy AS builder
 
 WORKDIR /build
 
@@ -9,11 +6,11 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 
-FROM python:3.14-alpine AS runtime
+FROM mcr.microsoft.com/playwright/python:v1.40.0-jammy AS runtime
 
 WORKDIR /app
 
-# Solo artefactos de Python ya instalados desde el stage de build.
+# Copiamos los paquetes de python instalados en el stage anterior
 COPY --from=builder /install /usr/local
 COPY . .
 

@@ -1,13 +1,12 @@
+from playwright.sync_api import sync_playwright
 import sqlite3
 import hashlib
-import requests
 from datetime import datetime, timedelta
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 import logging
 import os
 import sys
-
 from telegram_client import TelegramClient
 
 load_dotenv()
@@ -19,31 +18,32 @@ logging.basicConfig(
 )
 log = logging.getLogger(__name__)
 
-# --- CONFIGURACIÓN ---
-
-USERNAME = os.getenv("ETIG_USERNAME")
-PASSWORD = os.getenv("ETIG_PASSWORD")
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 DB_PATH = "data/notificaciones.db"
 TELEGRAM_CLIENT = TelegramClient(TOKEN, CHAT_ID, log)
 
-
-def scraping_unlz():
-    LOGIN_URL = "https://etig-academica.ingenieria.unlz.edu.ar/index.php?r=site%2Flogin"
-    session = requests.Session()
-    response = session.get(LOGIN_URL)
-    soup = BeautifulSoup(response.text, 'html.parser')
-    csrf_token = soup.find('meta', attrs={'name': 'csrf-token'})['content']
-
-    response = session.post(LOGIN_URL, data={"_csrf-frontend": csrf_token,
-                                 "LoginForm[userType]": "familiar",
-                                 "LoginForm[username]": USERNAME,
-                                 "LoginForm[password]": PASSWORD,
-                                 "LoginForm[rememberMe]": "1"})
+def scraping_unlz_con_playwright():
+    """Usa la sesión guardada para extraer el HTML de notificaciones sin lidiar con login manual ni CSRF."""
     URL_NOTIFICATIONS = "https://etig-academica.ingenieria.unlz.edu.ar/index.php?r=notificaciones%2Fmisnotificaciones"
-    return session, session.get(URL_NOTIFICATIONS).text
+    
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        # Cargamos el archivo de sesión generado previamente
+        context = browser.new_context(storage_state="session.json")
+        page = context.new_page()
+        
+        page.goto(URL_NOTIFICATIONS)
+        
+        # Opcional: Validar si nos devolvió al login por sesión vencida
+        if "login" in page.url:
+            raise Exception("La sesión ha expirado. Es necesario reautenticarse.")
+            
+        html_content = page.content()
+        browser.close()
+        return html_content
 
+# El resto de tu función procesar_y_notificar se mantiene igual...
 
 def enviar_telegram(notificacion, session=None):
     # Formateamos el mensaje con Markdown
@@ -142,7 +142,7 @@ def procesar_y_notificar(html_content, session=None):
 if __name__ == "__main__":
     try:
         # Aquí iría tu lógica de login y obtención del HTML
-        session, html = scraping_unlz()
+        session, html = scraping_unlz_con_playwright()
         procesar_y_notificar(html, session=session)
         log.info("Check finalizado: %s", datetime.now())
     except Exception as e:

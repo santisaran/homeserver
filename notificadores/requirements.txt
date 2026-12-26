@@ -1,3 +1,4 @@
+playwright
 mqtt
 requests
 gunicorn

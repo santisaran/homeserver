@@ -5,16 +5,21 @@ Wants=network-online.target
 # No iniciar si el disco externo no está montado
 RequiresMountsFor=/mnt/discocho
 
+# Como mucho 3 intentos; no reintentar sin fin
+StartLimitIntervalSec=6h
+StartLimitBurst=3
+
 [Service]
 Type=oneshot
 User=root
-ExecStart=/bin/bash /home/santiagopaleka/dockers/backup/backup.sh
+ExecStart=/bin/bash /home/saran/docker/homeserver/backup/backup.sh
 
 # Límite de tiempo: si tarda más de 4 horas, algo falló
 TimeoutStartSec=4h
 
 # Reintentar en caso de fallo de red
 Restart=on-failure
+RestartPreventExitStatus=78
 RestartSec=5min
 
 StandardOutput=journal

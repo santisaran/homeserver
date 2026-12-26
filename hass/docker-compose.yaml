@@ -19,7 +19,17 @@ services:
     cap_add:
       - NET_ADMIN
       - NET_RAW
-      
+  matter-server:
+    image: ghcr.io/home-assistant-libs/python-matter-server:stable
+    container_name: matter-server
+    restart: unless-stopped
+    security_opt:
+      - apparmor=unconfined
+    volumes:
+      - ./matter_data:/data
+      - /run/dbus:/run/dbus:ro
+    network_mode: host     
+
   #  zigbee2mqtt:
   #    container_name: zigbee2mqtt
   #    image: ghcr.io/koenkk/zigbee2mqtt
@@ -114,7 +124,6 @@ services:
         #      FRIGATE_RTSP_PASSWORD: $FRIGATE_PASS
         #
 
-networks: {}
 
 #  otbr:
 #    container_name: otbr
@@ -131,3 +140,26 @@ networks: {}
 #      - source: "/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_FC:01:2C:F5:E6:98-if00"
 #        target: /dev/ttyACM0
 #    restart: unless-stopped
+#
+  whisper:
+    image: rhasspy/wyoming-whisper
+    container_name: wyoming-whisper
+    command: --model base-int8 --language es --uri tcp://0.0.0.0:10300
+    volumes:
+      - ./whisper-data:/data
+    ports:
+      - "10300:10300"
+    restart: unless-stopped
+
+  piper:
+    image: rhasspy/wyoming-piper
+    container_name: wyoming-piper
+    command: --voice es_ES-davefx-medium --uri tcp://0.0.0.0:10200
+    volumes:
+      - ./piper-data:/data
+    ports:
+      - "10200:10200"
+    restart: unless-stopped
+
+
+networks: {}

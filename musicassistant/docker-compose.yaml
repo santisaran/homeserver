@@ -10,9 +10,6 @@ services:
     cap_add: 
       - SYS_ADMIN 
       - DAC_READ_SEARCH
-    devices:
-      - /dev/snd:/dev/snd 
-      - /dev/dri:/dev/dri
     security_opt: 
       - apparmor:unconfined 
     environment:
