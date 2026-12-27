@@ -11,6 +11,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - /home/saran/notificadores:/config/scripts
       - /home/saran/hass_media:/media
+      - /mnt/discocho/camaras/portero:/media/portero:ro
       - /run/dbus:/run/dbus:ro
         #      - /var/run/dbus:/var/run/dbus:ro
     restart: unless-stopped
