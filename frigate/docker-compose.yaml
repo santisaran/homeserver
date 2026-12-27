@@ -1,0 +1,33 @@
+services:
+  frigate:
+    container_name: frigate
+    image: ghcr.io/blakeblackshear/frigate:0.18.4
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: "256mb"
+    mem_limit: 3g
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./config:/config
+      # Volumen propio de 25 GB en el NVMe (ver LEEME.md): las grabaciones no pueden
+      # llenar la raíz. Si no está montado, "media" no existe y Frigate no arranca.
+      - type: bind
+        source: /srv/frigate/media
+        target: /media/frigate
+        bind:
+          create_host_path: false
+      # Los últimos segundos de video esperan en RAM y solo pasan a disco si hay evento
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 536870912
+    ports:
+      # Sin contraseña: solo accesibles desde este server (Home Assistant y nginx)
+      - "172.17.0.1:5000:5000"
+      - "172.17.0.1:8554:8554"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - .env

@@ -1,0 +1,55 @@
+mqtt:
+  enabled: true
+  host: host.docker.internal
+  user: "{FRIGATE_MQTT_USER}"
+  password: "{FRIGATE_MQTT_PASSWORD}"
+
+# Frigate no analiza la imagen: detecta el Tapo y Home Assistant avisa cuándo grabar.
+# Para una cámara futura sin detección propia: poner detect.enabled en true en esa
+# cámara y configurar un detector "openvino" con device: GPU (usa la gráfica del N100).
+detect:
+  enabled: false
+
+record:
+  enabled: true
+  # Solo eventos. Para grabar también todo lo demás, subir a 3
+  continuous:
+    days: 0
+  motion:
+    days: 0
+  alerts:
+    pre_capture: 10
+    post_capture: 10
+    retain:
+      days: 3
+      # "all" es necesario: los otros modos descartan video si Frigate no detecta nada
+      mode: all
+  detections:
+    retain:
+      days: 3
+      mode: all
+
+snapshots:
+  enabled: true
+  retain:
+    default: 3
+
+go2rtc:
+  streams:
+    portero:
+      - rtsp://{FRIGATE_PORTERO_USER}:{FRIGATE_PORTERO_PASSWORD}@192.168.1.100:554/stream1
+    portero_sub:
+      - rtsp://{FRIGATE_PORTERO_USER}:{FRIGATE_PORTERO_PASSWORD}@192.168.1.100:554/stream2
+
+cameras:
+  portero:
+    ffmpeg:
+      inputs:
+        - path: rtsp://127.0.0.1:8554/portero
+          input_args: preset-rtsp-restream
+          roles:
+            - record
+        - path: rtsp://127.0.0.1:8554/portero_sub
+          input_args: preset-rtsp-restream
+          roles:
+            - detect

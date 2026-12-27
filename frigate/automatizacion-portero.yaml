@@ -1,0 +1,34 @@
+# Para pegar en Home Assistant: Ajustes > Automatizaciones > Crear > Editar en YAML
+alias: Grabar portero en Frigate
+description: Crea un evento en Frigate mientras el Tapo detecta una persona, un vehículo o el timbre
+mode: parallel
+max: 3
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.calle_timbre_d130_person_detection
+    from: "off"
+    to: "on"
+    id: persona
+  - trigger: state
+    entity_id: binary_sensor.calle_timbre_d130_vehicle_detection
+    from: "off"
+    to: "on"
+    id: vehiculo
+  - trigger: state
+    entity_id: binary_sensor.tapo_d130_doorbell
+    from: "off"
+    to: "on"
+    id: timbre
+actions:
+  # Eventos de 30 segundos que se renuevan mientras siga detectando. El tope de 12
+  # (5 minutos) evita grabar sin fin si un sensor queda trabado en "on".
+  - repeat:
+      sequence:
+        - action: frigate.create_event
+          target:
+            entity_id: camera.portero
+          data:
+            label: "{{ trigger.id }}"
+            duration: 30
+        - delay: 25
+      until: "{{ not is_state(trigger.entity_id, 'on') or repeat.index >= 12 }}"
