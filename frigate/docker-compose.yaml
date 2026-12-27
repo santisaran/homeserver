@@ -11,7 +11,7 @@ services:
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ./config:/config
-      # Volumen propio de 25 GB en el NVMe (ver LEEME.md): las grabaciones no pueden
+      # Archivo de 25 GB montado aparte en el NVMe (ver LEEME.md): las grabaciones no pueden
       # llenar la raíz. Si no está montado, "media" no existe y Frigate no arranca.
       - type: bind
         source: /srv/frigate/media

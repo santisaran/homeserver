@@ -4,20 +4,31 @@ Guarda 3 días de video de los momentos en que el Tapo detecta una persona, un v
 
 ## 1. Espacio para las grabaciones
 
-Crea un volumen de 25 GB en el NVMe, dentro de lo que quedó libre en `ubuntu-vg`. Es un tope real: aunque se llene, la raíz no se entera, y Frigate borra lo más viejo.
+Reserva un archivo de 25 GB en el NVMe, con su propio sistema de archivos adentro. Es un tope real: Frigate no puede ocupar más que eso, y cuando se llena borra lo más viejo. Los 25 GB se descuentan de la raíz desde el primer momento.
 
 ```sh
-sudo vgs ubuntu-vg                 # VFree tiene que ser mayor a 25 GB
-sudo lvcreate -L 25G -n frigate ubuntu-vg
-sudo mkfs.ext4 -m 0 /dev/ubuntu-vg/frigate
+df -h /                            # tienen que quedar cómodos más de 25 GB libres
+sudo fallocate -l 25G /srv/frigate.img
+sudo chmod 600 /srv/frigate.img
+sudo mkfs.ext4 -F -m 0 -E nodiscard /srv/frigate.img
 sudo mkdir -p /srv/frigate
-echo '/dev/ubuntu-vg/frigate /srv/frigate ext4 defaults,nofail 0 2' | sudo tee -a /etc/fstab
+echo '/srv/frigate.img /srv/frigate ext4 loop,nofail,X-fstrim.notrim 0 0' | sudo tee -a /etc/fstab
 sudo systemctl daemon-reload && sudo mount /srv/frigate
-df -h /srv/frigate                 # tiene que mostrar unos 25 GB
-sudo mkdir /srv/frigate/media
+findmnt /srv/frigate && sudo mkdir /srv/frigate/media
 ```
 
-Para agrandarlo más adelante: `sudo lvextend -r -L +5G /dev/ubuntu-vg/frigate`.
+Si `findmnt` no muestra nada, el montaje falló: no sigas ni crees `media` a mano. Esa carpeta existe solo adentro del archivo, y así Frigate no arranca si falta el montaje, en vez de escribir en la raíz.
+
+`nodiscard` y `X-fstrim.notrim` evitan que el espacio reservado se devuelva a la raíz.
+
+Para agrandarlo más adelante, con Frigate detenido:
+
+```sh
+sudo umount /srv/frigate
+sudo fallocate -l 30G /srv/frigate.img
+sudo e2fsck -f /srv/frigate.img && sudo resize2fs /srv/frigate.img
+sudo mount /srv/frigate
+```
 
 ## 2. Arrancar Frigate
 
