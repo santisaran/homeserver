@@ -1,14 +1,16 @@
 # Frigate: video del portero
 
-Guarda 3 días de video de los momentos en que el Tapo detecta una persona, un vehículo o el timbre. No usa el disco USB.
+Graba el portero todo el tiempo y guarda 2 días de video. Los momentos en que el Tapo detecta una persona, un vehículo o el timbre quedan marcados como eventos y se guardan 3 días. No usa el disco USB.
+
+En HD ocupa entre 1,1 y 1,6 GB por hora: 48 horas son unos 65 GB.
 
 ## 1. Espacio para las grabaciones
 
-Reserva un archivo de 25 GB en el NVMe, con su propio sistema de archivos adentro. Es un tope real: Frigate no puede ocupar más que eso, y cuando se llena borra lo más viejo. Los 25 GB se descuentan de la raíz desde el primer momento.
+Reserva un archivo de 75 GB en el NVMe, con su propio sistema de archivos adentro. Es un tope real: Frigate no puede ocupar más que eso, y cuando se llena borra lo más viejo. Los 75 GB se descuentan de la raíz desde el primer momento.
 
 ```sh
-df -h /                            # tienen que quedar cómodos más de 25 GB libres
-sudo fallocate -l 25G /srv/frigate.img
+df -h /                            # tienen que quedar cómodos más de 75 GB libres
+sudo fallocate -l 75G /srv/frigate.img
 sudo chmod 600 /srv/frigate.img
 sudo mkfs.ext4 -F -m 0 -E nodiscard /srv/frigate.img
 sudo mkdir -p /srv/frigate
@@ -25,7 +27,7 @@ Para agrandarlo más adelante, con Frigate detenido:
 
 ```sh
 sudo umount /srv/frigate
-sudo fallocate -l 30G /srv/frigate.img
+sudo fallocate -l 100G /srv/frigate.img
 sudo e2fsck -f /srv/frigate.img && sudo resize2fs /srv/frigate.img
 sudo mount /srv/frigate
 ```
@@ -41,9 +43,10 @@ docker compose logs -f
 
 ## 3. Conectar Home Assistant
 
-1. En Ajustes > Dispositivos y servicios > Frigate, borrar la entrada vieja (está deshabilitada y apunta a otra dirección) y agregarla de nuevo con la URL `http://172.17.0.1:5000`.
-2. Comprobar que exista `camera.portero`. Si quedó con otro nombre, cambiarlo en la automatización.
-3. Crear una automatización, elegir "Editar en YAML" y pegar `automatizacion-portero.yaml`.
+1. En Ajustes > Dispositivos y servicios > Frigate, borrar la entrada vieja (está deshabilitada y apunta a otra dirección) y agregarla de nuevo con la URL `http://172.17.0.1:5000`, sin usuario ni contraseña.
+2. Apagar "Precargar transmisión" en `camera.d130_mainstream` y usar `camera.portero` en los paneles: el Tapo admite una sola conexión HD y, si la toma Home Assistant, Frigate no puede grabar.
+3. Comprobar que exista `camera.portero`. Si quedó con otro nombre, cambiarlo en la automatización.
+4. Crear una automatización, elegir "Editar en YAML" y pegar `automatizacion-portero.yaml`.
 
 Los videos se ven en Medios > Frigate, o en https://cams.terispi.duckdns.org desde la red de casa o la VPN.
 

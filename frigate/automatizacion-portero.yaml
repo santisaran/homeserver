@@ -1,24 +1,19 @@
 # Para pegar en Home Assistant: Ajustes > Automatizaciones > Crear > Editar en YAML
 alias: Grabar portero en Frigate
-description: Crea un evento en Frigate mientras el Tapo detecta una persona, un vehículo o el timbre
+description: Crea un evento en Frigate mientras el Tapo detecta una persona o un vehículo
 mode: parallel
 max: 3
+# Sensores de la integración Tapo Control: los de ONVIF dejan de avisar cada tanto.
+# El evento del timbre lo crea la automatización "Timbre", que manda el link por Telegram.
 triggers:
   - trigger: state
-    entity_id: binary_sensor.calle_timbre_d130_person_detection
-    from: "off"
+    entity_id: binary_sensor.calle_tapo_d130_person_detection_2
     to: "on"
     id: persona
   - trigger: state
-    entity_id: binary_sensor.calle_timbre_d130_vehicle_detection
-    from: "off"
+    entity_id: binary_sensor.calle_tapo_d130_vehicle_detection
     to: "on"
     id: vehiculo
-  - trigger: state
-    entity_id: binary_sensor.tapo_d130_doorbell
-    from: "off"
-    to: "on"
-    id: timbre
 actions:
   # Eventos de 30 segundos que se renuevan mientras siga detectando. El tope de 12
   # (5 minutos) evita grabar sin fin si un sensor queda trabado en "on".
