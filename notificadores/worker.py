@@ -43,7 +43,7 @@ ws_clients = set()
 WEBHOOK_HOST = os.getenv("WEBHOOK_HOST", "0.0.0.0")
 WEBHOOK_PORT = int(os.getenv("WEBHOOK_PORT", "8766"))
 WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET", "")
-WEBHOOK_URL = os.getenv("WEBHOOK_URL", "")  # e.g. https://notif.terispi.duckdns.org/webhook
+WEBHOOK_URL = os.getenv("WEBHOOK_URL", "")  # e.g. https://notif.ejemplo.duckdns.org/webhook
 CLIENT_HTML = Path(__file__).with_name("websocket-client.html")
 
 

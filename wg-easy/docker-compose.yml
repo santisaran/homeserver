@@ -4,7 +4,7 @@ services:
     container_name: wg-easy
     environment:
       # Tu dominio de DuckDNS
-      - WG_HOST=wg.terispi.duckdns.org
+      - WG_HOST=wg.${DOMINIO:?falta DOMINIO en .env}
       
       # Password para acceder a la interfaz web
       - PASSWORD_HASH=${PASSWORD_HASH}

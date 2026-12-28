@@ -16,6 +16,10 @@ services:
       - ./certbot/www:/var/www/certbot/:ro
       - ./certbot/conf/:/etc/nginx/ssl/:ro
       - ./mkcert/:/etc/nginx/ssl/local/:ro
+      # El certificado queda en una ruta fija, sin el dominio. Los archivos de live son links
+      # a ../../archive/<dominio>, por eso hacen falta las dos carpetas
+      - ./certbot/conf/live/${DOMINIO:?falta DOMINIO en .env}:/etc/nginx/certs/live/principal:ro
+      - ./certbot/conf/archive/${DOMINIO}:/etc/nginx/certs/archive/${DOMINIO}:ro
       - /mnt/discocho/documentos/biblioteca/biblio:/var/www/biblio:ro
     networks:
       - default
