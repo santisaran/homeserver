@@ -1,8 +1,8 @@
 mqtt:
   enabled: true
   host: host.docker.internal
-  user: "{FRIGATE_MQTT_USER}"
-  password: "{FRIGATE_MQTT_PASSWORD}"
+  user: '{FRIGATE_MQTT_USER}'
+  password: '{FRIGATE_MQTT_PASSWORD}'
 
 # Frigate no analiza la imagen: detecta el Tapo y Home Assistant avisa cuándo grabar.
 # Para una cámara futura sin detección propia: poner detect.enabled en true en esa
@@ -12,9 +12,9 @@ detect:
 
 record:
   enabled: true
-  # Solo eventos. Para grabar también todo lo demás, subir a 3
+  # Graba todo el tiempo y guarda 2 días. Para volver a solo eventos, bajar a 0
   continuous:
-    days: 0
+    days: 2
   motion:
     days: 0
   alerts:
@@ -46,10 +46,13 @@ cameras:
     ffmpeg:
       inputs:
         - path: rtsp://127.0.0.1:8554/portero
-          input_args: preset-rtsp-restream
+          # Como preset-rtsp-restream, con más margen para reconocer el video: si se conecta
+          # justo cuando la cámara vuelve, sin esto queda trabado grabando archivos vacíos
+          input_args: -rtsp_transport tcp -timeout 10000000 -analyzeduration 20000000 -probesize 20000000
           roles:
             - record
         - path: rtsp://127.0.0.1:8554/portero_sub
           input_args: preset-rtsp-restream
           roles:
             - detect
+version: 0.18-0
