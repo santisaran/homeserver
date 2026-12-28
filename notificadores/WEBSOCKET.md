@@ -21,7 +21,7 @@ MQTT_BROKER=192.168.1.118
 
 # Telegram
 TELEGRAM_BOT_TOKEN=tu_token_aqui
-WEBHOOK_URL=https://notif.terispi.duckdns.org/webhook
+WEBHOOK_URL=https://notif.ejemplo.duckdns.org/webhook
 WEBHOOK_SECRET=tu_token_secreto_largo
 
 # Webhook server (interno)
@@ -57,7 +57,7 @@ const ws = new WebSocket('ws://localhost:8765');
 
 **Remotamente (con HTTPS via nginx):**
 ```javascript
-const ws = new WebSocket('wss://notif.terispi.duckdns.org');
+const ws = new WebSocket('wss://notif.ejemplo.duckdns.org');
 ```
 
 ### Protocolo WebSocket
@@ -133,7 +133,7 @@ location /ws-client {
 
 ```
 Telegram Callback Button
-  -> POST https://notif.terispi.duckdns.org/webhook
+  -> POST https://notif.ejemplo.duckdns.org/webhook
     -> nginx /webhook -> worker:8766
       -> MQTT publish (home/scripts/acadeu)
       -> WebSocket broadcast (clientes conectados)

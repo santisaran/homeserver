@@ -192,7 +192,7 @@
             id="wsUrl"
             class="endpoint"
             type="text"
-            placeholder="wss://notif.terispi.duckdns.org"
+            placeholder="wss://notif.ejemplo.duckdns.org"
         />
 
         <div class="command-panel">
@@ -222,7 +222,7 @@
                 const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
                 return `${protocol}//${window.location.host}`;
             }
-            return localStorage.getItem('ws_url') || 'wss://notif.terispi.duckdns.org';
+            return localStorage.getItem('ws_url') || '';
         }
 
         function getServerUrl() {

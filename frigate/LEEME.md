@@ -48,7 +48,7 @@ docker compose logs -f
 3. Comprobar que exista `camera.portero`. Si quedó con otro nombre, cambiarlo en la automatización.
 4. Crear una automatización, elegir "Editar en YAML" y pegar `automatizacion-portero.yaml`.
 
-Los videos se ven en Medios > Frigate, o en https://cams.terispi.duckdns.org desde la red de casa o la VPN.
+Los videos se ven en Medios > Frigate, o en https://cams.ejemplo.duckdns.org desde la red de casa o la VPN.
 
 ## Limpieza de fotos
 

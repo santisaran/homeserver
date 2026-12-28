@@ -64,7 +64,9 @@ services:
       - ./mosquitto/config:/mosquitto/config
       - ./mosquitto/data:/mosquitto/data
       - ./mosquitto/log:/mosquitto/log
-      - ../nginx/certbot/conf:/etc/letsencrypt:ro
+      # Certificado en una ruta fija, igual que en nginx/docker-compose.yaml
+      - ../nginx/certbot/conf/live/${DOMINIO:?falta DOMINIO en .env}:/certs/live/principal:ro
+      - ../nginx/certbot/conf/archive/${DOMINIO}:/certs/archive/${DOMINIO}:ro
     restart: unless-stopped
 
 #  theengsgateway:
