@@ -1,0 +1,47 @@
+#!/bin/bash
+# Conecta rclone a Google Drive para los respaldos. Solo puede ver lo que el mismo suba.
+# Crea: respaldos-drive (acceso a Drive) y respaldos (lo mismo, cifrado).
+# Con --recuperar usa las dos claves que ya tenes, en vez de crear nuevas (maquina nueva).
+set -euo pipefail
+RECUPERAR=; [ "${1:-}" = --recuperar ] && RECUPERAR=1
+existe() { rclone listremotes | grep -qx "$1:"; }
+BASE="${RESPALDO_BASE:-respaldos-drive}"
+if ! existe "$BASE"; then
+  read -rp "ID de cliente: " id
+  read -rsp "Secreto del cliente (no se ve al pegar): " sec; echo
+  id=${id//[[:space:]]/}; sec=${sec//[[:space:]]/}
+  [[ "$id" == *.apps.googleusercontent.com ]] || { echo "El ID tiene que terminar en .apps.googleusercontent.com"; exit 1; }
+  [ -n "$sec" ] || { echo "Falta el secreto"; exit 1; }
+  echo "Ahora se abre el navegador (o te da un enlace): entra con tu cuenta y acepta."
+  if ! rclone config create "$BASE" drive scope=drive.file client_id="$id" client_secret="$sec" >/dev/null; then
+    rclone config delete "$BASE" || true; echo "No se pudo autorizar. Volve a correrlo."; exit 1
+  fi
+fi
+DIR="$BASE:${RESPALDO_DIR:-Respaldos-N100}"
+if [ -n "$RECUPERAR" ]; then
+  existe respaldos && { echo "Ya existe 'respaldos' en rclone; no toco nada."; exit 1; }
+  read -rsp "password (no se ve al pegar): " p; echo
+  read -rsp "password2 (no se ve al pegar): " s; echo
+  [ -n "$p" ] && [ -n "$s" ] || { echo "Faltan las claves"; exit 1; }
+  rclone config create respaldos crypt remote="$DIR" password="$p" password2="$s" --obscure >/dev/null
+  # Con claves equivocadas rclone no puede leer los nombres y no lista nada
+  n=$(rclone lsf -R --files-only respaldos: 2>/dev/null | wc -l)
+  if [ "$n" -eq 0 ]; then
+    rclone config delete respaldos
+    echo "No encuentro respaldos legibles: revisa las dos claves y que uses el mismo cliente de Google."; exit 1
+  fi
+  echo "LISTO: veo $n archivos de respaldo."; exit 0
+fi
+if ! existe respaldos; then
+  if [ -n "$(rclone lsf "$DIR" 2>/dev/null)" ]; then
+    echo "En Drive ya hay respaldos hechos con otras claves. Usa: $0 --recuperar"; exit 1
+  fi
+  p=$(openssl rand -base64 24); s=$(openssl rand -base64 24)
+  rclone config create respaldos crypt remote="$DIR" password="$p" password2="$s" --obscure >/dev/null
+  printf '\n=== GUARDA ESTO EN TU GESTOR DE CONTRASENAS (no en esta PC) ===\npassword: %s\npassword2: %s\nSin estas dos claves, los respaldos de Drive NO se pueden abrir.\n\n' "$p" "$s"
+  read -rp "Cuando las hayas guardado, apreta Enter... " _
+  clear 2>/dev/null || true
+fi
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT; date > "$t/prueba.txt"
+rclone copyto "$t/prueba.txt" respaldos:prueba.txt && rclone copyto respaldos:prueba.txt "$t/vuelta.txt" && cmp "$t/prueba.txt" "$t/vuelta.txt" && rclone deletefile respaldos:prueba.txt
+echo "LISTO: subi, baje y compare un archivo de prueba."

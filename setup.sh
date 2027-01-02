@@ -97,40 +97,8 @@ echo "  TU_DOMINIO es el mismo valor de DOMINIO en los .env de nginx, hass, wg-e
 echo "  nginx necesita ese certificado para arrancar: si es la primera vez, obtenelo antes de levantarlo."
 echo ""
 
-echo "=== [6/6] Configurando backups automáticos con Restic + Backblaze B2 ==="
-
-# Instalar restic si no está
-if ! command -v restic &>/dev/null; then
-    echo "  Instalando restic..."
-    sudo apt-get install -y restic 2>/dev/null || {
-        echo "  apt no disponible, descargando binario..."
-        RESTIC_VERSION=$(curl -s https://api.github.com/repos/restic/restic/releases/latest | grep '"tag_name"' | cut -d'"' -f4 | tr -d v)
-        curl -fsSL "https://github.com/restic/restic/releases/download/v${RESTIC_VERSION}/restic_${RESTIC_VERSION}_linux_amd64.bz2" | bunzip2 > /tmp/restic
-        sudo install -m 755 /tmp/restic /usr/local/bin/restic
-    }
-    echo "  ✓ restic instalado: $(restic version)"
-else
-    echo "  ✓ restic ya instalado: $(restic version)"
-fi
-
-# Instalar units de systemd
-BACKUP_DIR="$DOCKERS_DIR/backup"
-if [ -f "$BACKUP_DIR/restic-backup.service" ]; then
-    chmod +x "$BACKUP_DIR/backup.sh"
-    sudo cp "$BACKUP_DIR/restic-backup.service" /etc/systemd/system/
-    sudo cp "$BACKUP_DIR/restic-backup.timer"   /etc/systemd/system/
-    sudo systemctl daemon-reload
-    sudo systemctl enable --now restic-backup.timer
-    echo "  ✓ Timer de backup habilitado (diario a las 3:00 AM)"
-    echo "  → Ver estado:    systemctl status restic-backup.timer"
-    echo "  → Backup manual: sudo systemctl start restic-backup.service"
-    echo "  → Ver logs:      journalctl -u restic-backup -f"
-else
-    echo "  ✗ No se encontraron las units. Copiá los archivos del repo primero."
-fi
-
-echo ""
-echo "  IMPORTANTE: Editar $BACKUP_DIR/.env con tu Key ID y Application Key de B2"
-echo "  antes de ejecutar el primer backup."
+echo "=== [6/6] Respaldos ==="
+echo "  Instalar:  $DOCKERS_DIR/backup/instalar.sh"
+echo "  Recuperar: ver $DOCKERS_DIR/backup/RECUPERAR.md"
 echo ""
 echo "=== Setup completo. Revisa los .env antes de levantar los stacks. ==="

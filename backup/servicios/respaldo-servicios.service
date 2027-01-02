@@ -1,0 +1,9 @@
+[Unit]
+Description=Copia de datos de los servicios al disco externo
+RequiresMountsFor=/mnt/discocho
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/respaldo-servicios
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=30min

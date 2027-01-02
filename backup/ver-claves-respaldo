@@ -1,0 +1,6 @@
+#!/bin/bash
+# Muestra las dos claves de cifrado de los respaldos de Drive. Correr solo en tu terminal.
+for c in password password2; do
+  v=$(rclone config dump | python3 -c 'import json,sys; print(json.load(sys.stdin)["respaldos"][sys.argv[1]])' "$c") || exit 1
+  printf '%s: %s\n' "$c" "$(rclone reveal -- "$v")"
+done
