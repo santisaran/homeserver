@@ -9,7 +9,7 @@ duckdns.ini
 *.pem
 
 # ─── Datos generados por los contenedores ─────────────────────────────────────
-# (estos van al backup de Restic, no a git)
+# (estos van al respaldo, no a git; ver backup/RECUPERAR.md)
 hass/homeassistant/
 hass/zigbee2mqtt/
 hass/mosquitto/data/
@@ -50,7 +50,7 @@ backup/backup.log
 *log.*.gz
 logs
 
-# ─── Certbot (los certs van al backup de Restic, no a git) ────────────────────
+# ─── Certbot (los certs van al respaldo, no a git) ────────────────────
 nginx/certbot/conf/
 nginx/certbot/www/
 nginx/certbot/log/
