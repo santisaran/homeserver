@@ -17,8 +17,38 @@ mkdir -p "$T/d/homeserver/immich"; cp -p "$HS"/immich/*.y*ml "$T/d/homeserver/im
 cp -p /etc/fstab "$T/d/fstab" # para volver a montar los discos
 for v in paperless_data paperless_media; do copiar "$V/$v" "$T/d/volumenes/"; done
 python3 -I - "$T/d/homeserver" "$HS" "$T/d/volumenes" "$V" <<'P'
-import os,sqlite3,sys
-n=0
+import os,shutil,sqlite3,sys,time
+def borrar(p):
+    for x in("","-wal","-shm","-journal"):
+        if os.path.exists(p+x): os.remove(p+x)
+def sana(p):
+    c=sqlite3.connect(p)
+    try: return c.execute("pragma quick_check").fetchone()[0]
+    finally: c.close()
+def normal(o,p):
+    lim=time.monotonic()+60
+    def tope(*_):
+        # backup() reintenta sin fin si la base esta bloqueada; esto lo corta
+        if time.monotonic()>lim: raise sqlite3.OperationalError("database is locked")
+    a=sqlite3.connect(f"file:{o}?mode=ro",uri=True,timeout=5); b=sqlite3.connect(p)
+    try:
+        a.execute("select count(*) from sqlite_master").fetchone()
+        a.backup(b,progress=tope)
+    finally: b.close(); a.close()
+def foto(o):
+    return [(s.st_ino,s.st_size,s.st_mtime_ns) if s else None for s in
+            (os.stat(o+x) if os.path.exists(o+x) else None for x in("","-wal","-journal"))]
+def directa(o,p):
+    # El servicio la tiene tomada (Music Assistant) o no se puede abrir en solo lectura:
+    # copia los archivos y solo la acepta si no cambiaron mientras tanto.
+    for _ in range(20):
+        borrar(p); antes=foto(o)
+        for x in("","-wal","-journal"):
+            if os.path.exists(o+x): shutil.copyfile(o+x,p+x)
+        if foto(o)==antes: return
+        time.sleep(3)
+    sys.exit(f"no pude copiar sin cambios: {o}")
+n=m=0
 for dst,src in (sys.argv[1:3],sys.argv[3:5]):
     for r,_,fs in os.walk(dst):
         for f in fs:
@@ -26,14 +56,16 @@ for dst,src in (sys.argv[1:3],sys.argv[3:5]):
             if os.path.islink(p) or not os.path.isfile(p): continue
             with open(p,"rb") as h:
                 if h.read(16)!=b"SQLite format 3\0": continue
-            o=os.path.join(src,os.path.relpath(p,dst)); st=os.stat(p)
-            for x in("","-wal","-shm","-journal"):
-                if os.path.exists(p+x): os.remove(p+x)
-            a=sqlite3.connect(f"file:{o}?mode=ro",uri=True,timeout=60); b=sqlite3.connect(p); a.backup(b)
-            ok=b.execute("pragma quick_check").fetchone()[0]; b.close(); a.close()
+            o=os.path.join(src,os.path.relpath(p,dst)); st=os.stat(p); borrar(p)
+            try: normal(o,p)
+            except sqlite3.OperationalError as e:
+                print(f"copia directa ({e}): {o}",flush=True); directa(o,p); m+=1
+            ok=sana(p)
             if ok!="ok": sys.exit(f"base danada: {o}: {ok}")
+            for x in("-wal","-shm","-journal"):
+                if os.path.exists(p+x): os.remove(p+x)
             os.chown(p,st.st_uid,st.st_gid); os.chmod(p,st.st_mode&0o7777); n+=1
-print("bases SQLite copiadas y verificadas:",n)
+print(f"bases SQLite copiadas y verificadas: {n} ({m} por copia directa)")
 P
 F=servicios-$(date +%F).tar.zst
 tar -C "$T/d" --numeric-owner -cf - . | zstd -q -3 -T1 -o "$T/$F"; zstd -tq "$T/$F"

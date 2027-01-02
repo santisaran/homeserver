@@ -31,7 +31,8 @@ Los archivos del disco externo **no** están cifrados, salvo los de Home Assista
 | Jellyfin, levantado desde una copia | Probado el 2027-01-01 |
 | Bajar y descifrar desde Drive | Probado el 2027-01-01 |
 | Conectar Drive con `--recuperar` y el plan B | Probado el 2027-01-02 |
-| Servicios | **Sin probar** |
+| Servicios: copia, subida a Drive y contenido del archivo | Probado el 2027-01-02 |
+| Servicios: levantarlos desde la copia | **Sin probar** |
 | Home Assistant, restaurar en una máquina nueva | **Sin probar** |
 
 ## Empezar de cero en otra máquina
@@ -68,7 +69,7 @@ rclone config      # nuevo remoto "manual", tipo crypt, remote = /ruta/a/Respald
 rclone copy -P manual: ~/recuperado
 ```
 
-### 3. Servicios (sin probar)
+### 3. Servicios (levantarlos, sin probar)
 
 Va primero, porque trae los `.env` que necesitan los demás. Elegir la fecha:
 
